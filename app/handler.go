@@ -41,7 +41,7 @@ func (h *DNSHandler) Handle(m *DNSMessage) (*DNSMessage, error) {
 		response.Print()
 
 		if response.Header.GetANCOUNT() > 0 && len(response.Answer) > 0 {
-			answers = append(answers, response.Answer[0])
+			answers = append(answers, response.Answer...)
 		}
 	}
 	m.Answer = answers
