@@ -27,6 +27,7 @@ func (h *DNSHandler) Handle(m *DNSMessage) (*DNSMessage, error) {
 			[]byte{8, 8, 8, 8},
 		)
 		answers[i] = resourceRecord
+		resourceRecord.Print()
 	}
 	m.Answer = answers
 

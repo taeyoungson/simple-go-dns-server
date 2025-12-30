@@ -38,9 +38,12 @@ func main() {
 		fmt.Printf("Received %d bytes from %s: %s\n", size, source, receivedData)
 
 		dnsMessage := ParseDNSMessage([]byte(receivedData))
+
 		fmt.Println("Got ...")
 		dnsMessage.Print()
+
 		processedMessage, err := handler.Handle(dnsMessage)
+
 		fmt.Println("After handling ...")
 		processedMessage.Print()
 

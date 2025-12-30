@@ -1,6 +1,9 @@
 package main
 
-import "encoding/binary"
+import (
+	"encoding/binary"
+	"fmt"
+)
 
 type ResourceRecord struct {
 	Name   []byte
@@ -36,4 +39,13 @@ func (r *ResourceRecord) Serialize() []byte {
 	copy(buf[nameLength+10:], r.Data)
 
 	return buf
+}
+
+func (r *ResourceRecord) Print() {
+	fmt.Printf("Name: %s\n", string(r.Name))
+	fmt.Printf("Type: %d\n", r.Type)
+	fmt.Printf("Class: %d\n", r.Class)
+	fmt.Printf("TTL: %d\n", r.TTL)
+	fmt.Printf("Length: %d\n", r.Length)
+	fmt.Printf("Data: %d\n", string(r.Data))
 }
