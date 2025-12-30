@@ -23,6 +23,7 @@ func ParseQuestions(n int, data []byte, offset uint16) []Question {
 				questions[i].Type = binary.BigEndian.Uint16(data[offset+1 : offset+3])
 				questions[i].Class = binary.BigEndian.Uint16(data[offset+3 : offset+5])
 				offset += 5
+				break
 			}
 		}
 		questions[i].Print()
