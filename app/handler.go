@@ -31,9 +31,12 @@ func (h *DNSHandler) Handle(m *DNSMessage) (*DNSMessage, error) {
 			},
 			Questions: []Question{m.Questions[i]},
 		}
-		fmt.Println("Forwarding message to remote DNS server ...")
-		messageToForward.Print()
+
 		response, err := ForwardDNSRequest(messageToForward)
+		if err != nil {
+			return nil, err
+		}
+
 		fmt.Println("Response from remote DNS server ...")
 		response.Print()
 

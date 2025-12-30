@@ -1,6 +1,9 @@
 package main
 
-import "net"
+import (
+	"fmt"
+	"net"
+)
 
 var remoteAddr string
 
@@ -9,6 +12,8 @@ func SetRemoteDNSAddr(addr string) {
 }
 
 func ForwardDNSRequest(m *DNSMessage) (*DNSMessage, error) {
+	fmt.Println("Forwarding message to remote DNS server ...")
+	m.Print()
 	conn, err := net.Dial("udp", remoteAddr)
 	if err != nil {
 		return nil, err
