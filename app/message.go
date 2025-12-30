@@ -16,8 +16,7 @@ type DNSMessage struct {
 
 func (h *Header) setHeader(data []byte) {
 	// byte for header is expected to have 12 bytes total
-	id := binary.BigEndian.Uint16(data[:2])
-	h.ID = id
+	h.ID = binary.BigEndian.Uint16(data[:2])
 	h.FLAGS = data[2:12]
 }
 
