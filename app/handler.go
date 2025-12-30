@@ -19,17 +19,21 @@ func (h *DNSHandler) Handle(m *DNSMessage) (*DNSMessage, error) {
 	answers := make([]ResourceRecord, qdcount)
 
 	m.Header.SetANCount(qdcount)
+
 	for i := range int(qdcount) {
-		resourceRecord := NewResourceRecord(
-			m.Questions[0].Name,
-			1,
-			1,
-			60,
-			4,
-			[]byte{8, 8, 8, 8},
-		)
-		answers[i] = resourceRecord
-		resourceRecord.Print()
+		// forward each question to the remote DNS server
+		messageToForward := &DNSMessage{
+			Header: &Header{
+				ID:    m.Header.ID,
+				Flags: m.Header.Flags,
+			},
+			Questions: []Question{m.Questions[i]},
+		}
+		forwardedMessage, err := ForwardDNSRequest(messageToForward)
+		if err != nil {
+			return nil, err
+		}
+		answers[i] = forwardedMessage.Answer[0]
 	}
 	m.Answer = answers
 

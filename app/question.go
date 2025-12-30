@@ -42,18 +42,6 @@ func ParseQuestions(n int, data []byte, startingOffset int) []Question {
 
 	for i := range n {
 		nameStart := currentOffset
-		// for {
-		// 	length := int(data[currentOffset])
-		// 	if length == 0 {
-		// 		questions[i].Name = data[nameStart : currentOffset+1]
-		// 		currentOffset++
-		// 		break
-		// 	} else if length & 0xC == 0xC{
-		// 		// compressed
-		// 		questions[i].Name = data[nameStart: currentOffset]
-		// 	}
-		// 	currentOffset += length + 1
-		// }
 		questions[i].Name, currentOffset = ParseDomainName(data, nameStart)
 
 		questions[i].Type = binary.BigEndian.Uint16(data[currentOffset : currentOffset+2])

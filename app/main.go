@@ -1,6 +1,7 @@
 package main
 
 import (
+	"flag"
 	"fmt"
 	"net"
 )
@@ -9,6 +10,13 @@ import (
 var _ = net.ListenUDP
 
 func main() {
+	resolver := flag.String("resolver", "", "")
+	flag.Parse()
+
+	if *resolver != "" {
+		SetRemoteDNSAddr(*resolver)
+	}
+
 	fmt.Println("Logs from your program will appear here!")
 
 	udpAddr, err := net.ResolveUDPAddr("udp", "127.0.0.1:2053")
