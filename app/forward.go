@@ -20,10 +20,17 @@ func ForwardDNSRequest(m *DNSMessage) (*DNSMessage, error) {
 	}
 	defer conn.Close()
 
-	conn.Write(m.Serialize())
+	serialized := m.Serialize()
+	_, err = conn.Write(serialized)
+	if err != nil {
+		return nil, err
+	}
 
 	response := make([]byte, 4096)
-	conn.Read(response)
+	n, err := conn.Read(response)
+	if err != nil {
+		return nil, err
+	}
 
-	return ParseDNSMessage(response), nil
+	return ParseDNSMessage(response[:n]), nil
 }

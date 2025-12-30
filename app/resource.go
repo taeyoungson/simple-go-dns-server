@@ -27,15 +27,15 @@ func NewResourceRecord(name []byte, type_ uint16, class uint16, TTL uint32, leng
 
 func (r *ResourceRecord) Serialize() []byte {
 	nameLength := len(r.Name)
-	nameData := len(r.Data)
+	dataLength := len(r.Data)
 
-	buf := make([]byte, nameLength+nameData+10)
+	buf := make([]byte, nameLength+dataLength+10)
 
 	copy(buf[:nameLength], r.Name)
 	binary.BigEndian.PutUint16(buf[nameLength:nameLength+2], r.Type)
 	binary.BigEndian.PutUint16(buf[nameLength+2:nameLength+4], r.Class)
 	binary.BigEndian.PutUint32(buf[nameLength+4:nameLength+8], r.TTL)
-	binary.BigEndian.PutUint16(buf[nameLength+8:nameLength+10], r.Length)
+	binary.BigEndian.PutUint16(buf[nameLength+8:nameLength+10], uint16(dataLength))
 	copy(buf[nameLength+10:], r.Data)
 
 	return buf
@@ -47,7 +47,7 @@ func (r *ResourceRecord) Print() {
 	fmt.Printf("Class: %d\n", r.Class)
 	fmt.Printf("TTL: %d\n", r.TTL)
 	fmt.Printf("Length: %d\n", r.Length)
-	fmt.Printf("Data: %d\n", string(r.Data))
+	fmt.Printf("Data: %s\n", string(r.Data))
 }
 
 func ParseAnswers(n int, data []byte, startingOffset int) []ResourceRecord {

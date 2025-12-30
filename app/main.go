@@ -59,11 +59,6 @@ func main() {
 		fmt.Println("After handling ...")
 		processedMessage.Print()
 
-		if err != nil {
-			fmt.Println("Error handling DNS message:", err)
-			continue
-		}
-
 		// Create an empty response
 		response := processedMessage.Serialize()
 
