@@ -13,6 +13,9 @@ type Question struct {
 
 func ParseQuestions(n int, data []byte, offset uint16) []Question {
 	questions := make([]Question, n)
+	fmt.Printf("Parsing %d questions\n", n)
+	fmt.Printf("Data: %s\n", data)
+	fmt.Printf("Offset: %d\n", offset)
 
 	for i := range n {
 		base_offset := offset
