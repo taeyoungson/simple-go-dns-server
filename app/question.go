@@ -7,13 +7,13 @@ import (
 
 type Question struct {
 	Name  []byte
-	Type  []byte
-	Class []byte
+	Type  uint16
+	Class uint16
 }
 
-func ParseQuestions(n int, data []byte, offset int) []Question {
+func ParseQuestions(n int, data []byte, startingOffset int) []Question {
 	questions := make([]Question, n)
-	currentOffset := offset
+	currentOffset := startingOffset
 
 	for i := range n {
 		nameStart := currentOffset
@@ -27,10 +27,10 @@ func ParseQuestions(n int, data []byte, offset int) []Question {
 			currentOffset += length + 1
 		}
 
-		questions[i].Type = data[currentOffset : currentOffset+2]
+		questions[i].Type = binary.BigEndian.Uint16(data[currentOffset : currentOffset+2])
 		currentOffset += 2
 
-		questions[i].Class = data[currentOffset : currentOffset+2]
+		questions[i].Class = binary.BigEndian.Uint16(data[currentOffset : currentOffset+2])
 		currentOffset += 2
 	}
 
@@ -39,8 +39,8 @@ func ParseQuestions(n int, data []byte, offset int) []Question {
 
 func (q *Question) Print() {
 	fmt.Printf("Name: %s\n", string(q.Name))
-	fmt.Printf("Type: %d\n", binary.BigEndian.Uint16(q.Type))
-	fmt.Printf("Class: %d\n", binary.BigEndian.Uint16(q.Class))
+	fmt.Printf("Type: %d\n", q.Type)
+	fmt.Printf("Class: %d\n", q.Class)
 }
 
 func (q *Question) Serialize() []byte {
@@ -49,8 +49,8 @@ func (q *Question) Serialize() []byte {
 	buf := make([]byte, nameLength+4)
 
 	copy(buf[:nameLength], q.Name)
-	copy(buf[nameLength:nameLength+2], q.Type)
-	copy(buf[nameLength+2:nameLength+4], q.Class)
+	binary.BigEndian.PutUint16(buf[nameLength:nameLength+2], q.Type)
+	binary.BigEndian.PutUint16(buf[nameLength+2:nameLength+4], q.Class)
 
 	return buf
 }

@@ -1,8 +1,9 @@
 package main
 
 type DNSMessage struct {
-	header    *Header
-	questions []Question
+	Header    *Header
+	Questions []Question
+	Answer    []ResourceRecord
 }
 
 func ParseDNSMessage(data []byte) *DNSMessage {
@@ -13,8 +14,8 @@ func ParseDNSMessage(data []byte) *DNSMessage {
 	questions := ParseQuestions(int(header.GetQDCOUNT()), data, 12)
 
 	return &DNSMessage{
-		header:    header,
-		questions: questions,
+		Header:    header,
+		Questions: questions,
 	}
 }
 
@@ -23,14 +24,14 @@ func (m *DNSMessage) Serialize() []byte {
 	offset := 0
 
 	// header
-	headerBytes := m.header.Serialize()
+	headerBytes := m.Header.Serialize()
 	copy(buf[offset:offset+12], headerBytes)
 	offset += 12
 
 	// questions
-	qdcount := m.header.GetQDCOUNT()
+	qdcount := m.Header.GetQDCOUNT()
 	for i := range int(qdcount) {
-		questionBytes := m.questions[i].Serialize()
+		questionBytes := m.Questions[i].Serialize()
 		copy(buf[offset:offset+len(questionBytes)], questionBytes)
 		offset += len(questionBytes)
 	}
@@ -39,9 +40,9 @@ func (m *DNSMessage) Serialize() []byte {
 }
 
 func (m *DNSMessage) Print() {
-	m.header.Print()
+	m.Header.Print()
 
-	for i := range int(m.header.GetQDCOUNT()) {
-		m.questions[i].Print()
+	for i := range int(m.Header.GetQDCOUNT()) {
+		m.Questions[i].Print()
 	}
 }

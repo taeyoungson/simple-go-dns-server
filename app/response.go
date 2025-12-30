@@ -12,7 +12,23 @@ func NewDNSHandler() *DNSHandler {
 }
 
 func (h *DNSHandler) Handle(m *DNSMessage) (*DNSMessage, error) {
-	m.header.SetQR()
+	m.Header.SetQR()
+
+	qdcount := int(m.Header.GetQDCOUNT())
+	answers := make([]ResourceRecord, qdcount)
+
+	for i := range qdcount {
+		resourceRecord := NewResourceRecord(
+			m.Questions[0].Name,
+			1,
+			1,
+			60,
+			4,
+			[]byte{8, 8, 8, 8},
+		)
+		answers[i] = resourceRecord
+	}
+	m.Answer = answers
 
 	return m, nil
 }

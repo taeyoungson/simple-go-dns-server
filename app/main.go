@@ -34,10 +34,10 @@ func main() {
 			break
 		}
 
-		receivedData := buf[:size]
-		fmt.Printf("Received %d bytes from %s\n", size, source)
+		receivedData := string(buf[:size])
+		fmt.Printf("Received %d bytes from %s: %s\n", size, source, receivedData)
 
-		dnsMessage := ParseDNSMessage(receivedData)
+		dnsMessage := ParseDNSMessage([]byte(receivedData))
 		fmt.Println("Got ...")
 		dnsMessage.Print()
 		processedMessage, err := handler.Handle(dnsMessage)
