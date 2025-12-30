@@ -1,6 +1,9 @@
 package main
 
-import "encoding/binary"
+import (
+	"encoding/binary"
+	"fmt"
+)
 
 type Question struct {
 	Name  []byte
@@ -22,9 +25,16 @@ func ParseQuestions(n int, data []byte, offset uint16) []Question {
 				offset += 5
 			}
 		}
+		questions[i].Print()
 	}
 
 	return questions
+}
+
+func (q *Question) Print() {
+	fmt.Printf("Name: %s\n", q.Name)
+	fmt.Printf("Type: %d\n", q.Type)
+	fmt.Printf("Class: %d\n", q.Class)
 }
 
 func (q *Question) Serialize() []byte {
