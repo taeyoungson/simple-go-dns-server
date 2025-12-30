@@ -18,20 +18,27 @@ func ParseDomainName(data []byte, startingOffset int) ([]byte, int) {
 		length := int(data[currentOffset])
 		if length == 0 {
 			buf = append(buf, data[startingOffset:currentOffset+1]...)
+			currentOffset++
 			break
 		} else if length&0xC0 == 0xC0 {
 			// compressed - pointer is 2 bytes
 			pointerAddr := int(binary.BigEndian.Uint16(data[currentOffset:currentOffset+2]) & 0x3FFF)
-			buf = append(buf, data[startingOffset:currentOffset]...)
 
-			resolvedName, _ := ParseDomainName(data, pointerAddr)
-			buf = append(buf, resolvedName...)
+			// If this is the start of the name, just use the resolved name
+			// Otherwise, append what we have so far
+			if currentOffset == startingOffset {
+				resolvedName, _ := ParseDomainName(data, pointerAddr)
+				buf = append(buf, resolvedName...)
+			} else {
+				buf = append(buf, data[startingOffset:currentOffset]...)
+				resolvedName, _ := ParseDomainName(data, pointerAddr)
+				buf = append(buf, resolvedName...)
+			}
 			currentOffset += 2
 			break
 		}
 		currentOffset += length + 1
 	}
-	currentOffset++
 
 	return buf, currentOffset
 }
