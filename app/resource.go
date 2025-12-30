@@ -57,15 +57,11 @@ func ParseAnswers(n int, data []byte, startingOffset int) []ResourceRecord {
 	for i := range n {
 		answers[i].Name, currentOffset = ParseDomainName(data, currentOffset)
 		answers[i].Type = binary.BigEndian.Uint16(data[currentOffset : currentOffset+2])
-		currentOffset += 2
-		answers[i].Class = binary.BigEndian.Uint16(data[currentOffset : currentOffset+2])
-		currentOffset += 2
-		answers[i].TTL = binary.BigEndian.Uint32(data[currentOffset : currentOffset+4])
-		currentOffset += 4
-		answers[i].Length = binary.BigEndian.Uint16(data[currentOffset : currentOffset+2])
-		currentOffset += 2
-		answers[i].Data = data[currentOffset : currentOffset+int(answers[i].Length)]
-		currentOffset += int(answers[i].Length)
+		answers[i].Class = binary.BigEndian.Uint16(data[currentOffset+2 : currentOffset+4])
+		answers[i].TTL = binary.BigEndian.Uint32(data[currentOffset+4 : currentOffset+6])
+		answers[i].Length = binary.BigEndian.Uint16(data[currentOffset+10 : currentOffset+12])
+		answers[i].Data = data[currentOffset+12 : currentOffset+12+int(answers[i].Length)]
+		currentOffset += 12 + int(answers[i].Length)
 	}
 
 	return answers
