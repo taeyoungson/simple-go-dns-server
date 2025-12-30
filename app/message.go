@@ -20,17 +20,22 @@ func ParseDNSMessage(data []byte) *DNSMessage {
 
 func (m *DNSMessage) Serialize() []byte {
 	buf := make([]byte, 512)
+	offset := 0
 
 	// header
-	copy(buf[:12], m.header.Serialize())
+	headerBytes := m.header.Serialize()
+	copy(buf[offset:offset+12], headerBytes)
+	offset += 12
 
 	// questions
 	qdcount := m.header.GetQDCOUNT()
 	for i := range int(qdcount) {
-		buf = append(buf, m.questions[i].Serialize()...)
+		questionBytes := m.questions[i].Serialize()
+		copy(buf[offset:offset+len(questionBytes)], questionBytes)
+		offset += len(questionBytes)
 	}
 
-	return buf
+	return buf[:offset]
 }
 
 func (m *DNSMessage) Print() {

@@ -13,21 +13,25 @@ type Question struct {
 
 func ParseQuestions(n int, data []byte, offset int) []Question {
 	questions := make([]Question, n)
-	base_offset := offset
+	currentOffset := offset
+
 	for i := range n {
-		j := 0
+		nameStart := currentOffset
 		for {
-			length := uint(data[base_offset+j])
+			length := int(data[currentOffset])
 			if length == 0 {
-				questions[i].Name = data[base_offset : base_offset+j+1]
-				questions[i].Type = data[base_offset+j+1 : base_offset+j+3]
-				questions[i].Class = data[base_offset+j+3 : base_offset+j+5]
-				base_offset += j + 5
+				questions[i].Name = data[nameStart : currentOffset+1]
+				currentOffset++
 				break
-			} else {
-				j++
 			}
+			currentOffset += length + 1
 		}
+
+		questions[i].Type = data[currentOffset : currentOffset+2]
+		currentOffset += 2
+
+		questions[i].Class = data[currentOffset : currentOffset+2]
+		currentOffset += 2
 	}
 
 	return questions
