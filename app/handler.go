@@ -1,7 +1,5 @@
 package main
 
-import "fmt"
-
 type Handler interface {
 	Handle(m *DNSMessage) (*DNSMessage, error) // handle dns message
 }
@@ -36,9 +34,6 @@ func (h *DNSHandler) Handle(m *DNSMessage) (*DNSMessage, error) {
 		if err != nil {
 			return nil, err
 		}
-
-		fmt.Println("Response from remote DNS server ...")
-		response.Print()
 
 		if response.Header.GetANCOUNT() > 0 && len(response.Answer) > 0 {
 			answers = append(answers, response.Answer...)

@@ -1,7 +1,5 @@
 package main
 
-import "fmt"
-
 type DNSMessage struct {
 	Header    *Header
 	Questions []Question
@@ -14,13 +12,6 @@ func ParseDNSMessage(data []byte) *DNSMessage {
 
 	header.SetHeader(data)
 	questions, offset := ParseQuestions(int(header.GetQDCOUNT()), data, 12)
-
-	fmt.Println("Header:")
-	header.Print()
-	fmt.Println("Questions:")
-	for i := range int(header.GetQDCOUNT()) {
-		questions[i].Print()
-	}
 
 	// offset now points to the start of the answer section
 	answers := ParseAnswers(int(header.GetANCOUNT()), data, offset)
