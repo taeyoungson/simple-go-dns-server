@@ -36,8 +36,10 @@ func main() {
 		receivedData := string(buf[:size])
 		fmt.Printf("Received %d bytes from %s: %s\n", size, source, receivedData)
 
+		dnsMessage := ParseDNSMessage([]byte(receivedData))
+
 		// Create an empty response
-		response := []byte{}
+		response := dnsMessage.Serialize()
 
 		_, err = udpConn.WriteToUDP(response, source)
 		if err != nil {
