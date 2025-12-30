@@ -36,7 +36,7 @@ func ParseDomainName(data []byte, startingOffset int) ([]byte, int) {
 	return buf, currentOffset
 }
 
-func ParseQuestions(n int, data []byte, startingOffset int) []Question {
+func ParseQuestions(n int, data []byte, startingOffset int) ([]Question, int) {
 	questions := make([]Question, n)
 	currentOffset := startingOffset
 
@@ -51,7 +51,7 @@ func ParseQuestions(n int, data []byte, startingOffset int) []Question {
 		currentOffset += 2
 	}
 
-	return questions
+	return questions, currentOffset
 }
 
 func (q *Question) Print() {

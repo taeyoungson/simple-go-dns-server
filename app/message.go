@@ -13,7 +13,7 @@ func ParseDNSMessage(data []byte) *DNSMessage {
 	header := &Header{}
 
 	header.SetHeader(data)
-	questions := ParseQuestions(int(header.GetQDCOUNT()), data, 12)
+	questions, offset := ParseQuestions(int(header.GetQDCOUNT()), data, 12)
 
 	fmt.Println("Header:")
 	header.Print()
@@ -22,11 +22,7 @@ func ParseDNSMessage(data []byte) *DNSMessage {
 		questions[i].Print()
 	}
 
-	// Calculate offset after questions
-	offset := 12
-	for i := range int(header.GetQDCOUNT()) {
-		offset += len(questions[i].Name) + 4 // Name + Type(2) + Class(2)
-	}
+	// offset now points to the start of the answer section
 	answers := ParseAnswers(int(header.GetANCOUNT()), data, offset)
 
 	return &DNSMessage{
