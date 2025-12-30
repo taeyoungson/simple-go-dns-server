@@ -35,4 +35,8 @@ func (m *DNSMessage) Serialize() []byte {
 
 func (m *DNSMessage) Print() {
 	m.header.Print()
+
+	for i := range int(m.header.GetQDCOUNT()) {
+		m.questions[i].Print()
+	}
 }
