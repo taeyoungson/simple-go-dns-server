@@ -1,5 +1,7 @@
 package main
 
+import "fmt"
+
 type Handler interface {
 	Handle(m *DNSMessage) (*DNSMessage, error) // handle dns message
 }
@@ -29,7 +31,12 @@ func (h *DNSHandler) Handle(m *DNSMessage) (*DNSMessage, error) {
 			},
 			Questions: []Question{m.Questions[i]},
 		}
+		fmt.Println("Forwarding message to remote DNS server ...")
+		messageToForward.Print()
 		response, err := ForwardDNSRequest(messageToForward)
+		fmt.Println("Response from remote DNS server ...")
+		response.Print()
+
 		if err != nil {
 			return nil, err
 		}

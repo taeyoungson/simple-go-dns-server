@@ -51,6 +51,10 @@ func main() {
 		dnsMessage.Print()
 
 		processedMessage, err := handler.Handle(dnsMessage)
+		if err != nil {
+			fmt.Println("Error handling DNS message:", err)
+			continue
+		}
 
 		fmt.Println("After handling ...")
 		processedMessage.Print()
