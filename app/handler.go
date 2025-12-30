@@ -47,7 +47,7 @@ func (h *DNSHandler) Handle(m *DNSMessage) (*DNSMessage, error) {
 		}
 	}
 	m.Answer = answers
-	m.Header.SetANCount(qdcount)
+	m.Header.SetANCount(uint16(len(answers)))
 	m.Header.SetQR()
 	m.Header.SetRCode()
 
