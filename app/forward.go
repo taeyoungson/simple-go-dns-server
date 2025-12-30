@@ -22,7 +22,7 @@ func ForwardDNSRequest(m *DNSMessage) (*DNSMessage, error) {
 
 	conn.Write(m.Serialize())
 
-	response := make([]byte, 512)
+	response := make([]byte, 4096)
 	conn.Read(response)
 
 	return ParseDNSMessage(response), nil
