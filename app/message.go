@@ -12,10 +12,12 @@ func ParseDNSMessage(data []byte) *DNSMessage {
 
 	header.SetHeader(data)
 	questions := ParseQuestions(int(header.GetQDCOUNT()), data, 12)
+	answers := ParseAnswers(int(header.GetANCOUNT()), data, 12+len(questions)*12)
 
 	return &DNSMessage{
 		Header:    header,
 		Questions: questions,
+		Answer:    answers,
 	}
 }
 
