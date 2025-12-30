@@ -1,5 +1,7 @@
 package main
 
+import "encoding/binary"
+
 type ResourceRecord struct {
 	Name   []byte
 	Type   uint16
@@ -18,4 +20,20 @@ func NewResourceRecord(name []byte, type_ uint16, class uint16, TTL uint32, leng
 		Length: length,
 		Data:   data,
 	}
+}
+
+func (r *ResourceRecord) Serialize() []byte {
+	nameLength := len(r.Name)
+	nameData := len(r.Data)
+
+	buf := make([]byte, nameLength+nameData+10)
+
+	copy(buf[:nameLength], r.Name)
+	binary.BigEndian.PutUint16(buf[nameLength:nameLength+2], r.Type)
+	binary.BigEndian.PutUint16(buf[nameLength+2:nameLength+4], r.Class)
+	binary.BigEndian.PutUint32(buf[nameLength+4:nameLength+8], r.TTL)
+	binary.BigEndian.PutUint16(buf[nameLength+8:nameLength+10], r.Length)
+	copy(buf[nameLength+10:], r.Data)
+
+	return buf
 }

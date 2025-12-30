@@ -36,6 +36,14 @@ func (m *DNSMessage) Serialize() []byte {
 		offset += len(questionBytes)
 	}
 
+	// answers
+	m.Header.SetANCount(qdcount)
+	for i := range int(qdcount) {
+		resourceRecordBytes := m.Answer[i].Serialize()
+		copy(buf[offset:offset+len(resourceRecordBytes)], resourceRecordBytes)
+		offset += len(resourceRecordBytes)
+	}
+
 	return buf[:offset]
 }
 

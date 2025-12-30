@@ -68,6 +68,10 @@ func (h *Header) SetQR() {
 	h.FLAGS[0] |= 0x80
 }
 
+func (h *Header) SetANCount(n uint16) {
+	binary.BigEndian.PutUint16(h.FLAGS[4:6], n)
+}
+
 func (h *Header) Print() {
 	// returns header string in human-readable format
 	fmt.Printf("ID: %d\n", h.ID)
