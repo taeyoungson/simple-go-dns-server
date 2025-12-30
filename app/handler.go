@@ -29,11 +29,13 @@ func (h *DNSHandler) Handle(m *DNSMessage) (*DNSMessage, error) {
 			},
 			Questions: []Question{m.Questions[i]},
 		}
-		forwardedMessage, err := ForwardDNSRequest(messageToForward)
+		response, err := ForwardDNSRequest(messageToForward)
 		if err != nil {
 			return nil, err
 		}
-		answers[i] = forwardedMessage.Answer[0]
+		if response.Header.GetANCOUNT() > 0 {
+			answers[i] = response.Answer[0]
+		}
 	}
 	m.Answer = answers
 
