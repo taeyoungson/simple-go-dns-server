@@ -119,6 +119,6 @@ func (m *DNSMessage) Serialize() []byte {
 	return buf
 }
 
-func (m *DNSMessage) Print() []byte {
+func (m *DNSMessage) Print() {
 	m.header.Print()
 }
