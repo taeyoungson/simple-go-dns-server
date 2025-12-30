@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/binary"
 	"fmt"
 )
 
@@ -12,10 +13,6 @@ type Question struct {
 
 func ParseQuestions(n int, data []byte, offset int) []Question {
 	questions := make([]Question, n)
-	fmt.Printf("Parsing %d questions\n", n)
-	fmt.Printf("Data: %s\n", data)
-	fmt.Printf("Offset: %d\n", offset)
-
 	base_offset := offset
 	for i := range n {
 		j := 0
@@ -31,16 +28,15 @@ func ParseQuestions(n int, data []byte, offset int) []Question {
 				j++
 			}
 		}
-		questions[i].Print()
 	}
 
 	return questions
 }
 
 func (q *Question) Print() {
-	fmt.Printf("Name: %s\n", q.Name)
-	fmt.Printf("Type: %d\n", q.Type)
-	fmt.Printf("Class: %d\n", q.Class)
+	fmt.Printf("Name: %s\n", string(q.Name))
+	fmt.Printf("Type: %d\n", binary.BigEndian.Uint16(q.Type))
+	fmt.Printf("Class: %d\n", binary.BigEndian.Uint16(q.Class))
 }
 
 func (q *Question) Serialize() []byte {
