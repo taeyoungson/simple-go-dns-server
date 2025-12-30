@@ -14,21 +14,20 @@ func NewDNSHandler() *DNSHandler {
 }
 
 func (h *DNSHandler) Handle(m *DNSMessage) (*DNSMessage, error) {
-	m.Header.SetQR()
-	m.Header.SetRCode()
-
 	qdcount := m.Header.GetQDCOUNT()
 	answers := make([]ResourceRecord, qdcount)
 
-	m.Header.SetANCount(qdcount)
-
 	for i := range int(qdcount) {
 		// forward each question to the remote DNS server
+		singleQuestionHeader := &Header{
+			ID:    m.Header.ID,
+			Flags: m.Header.Flags,
+		}
+		singleQuestionHeader.SetQDCount(1)
+		singleQuestionHeader.SetANCount(0)
+
 		messageToForward := &DNSMessage{
-			Header: &Header{
-				ID:    m.Header.ID,
-				Flags: m.Header.Flags,
-			},
+			Header:    singleQuestionHeader,
 			Questions: []Question{m.Questions[i]},
 		}
 
@@ -48,6 +47,9 @@ func (h *DNSHandler) Handle(m *DNSMessage) (*DNSMessage, error) {
 		}
 	}
 	m.Answer = answers
+	m.Header.SetANCount(qdcount)
+	m.Header.SetQR()
+	m.Header.SetRCode()
 
 	return m, nil
 }

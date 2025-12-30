@@ -16,6 +16,10 @@ func (h *Header) SetHeader(data []byte) {
 	h.Flags = data[2:12]
 }
 
+func (h *Header) SetQDCount(n uint16) {
+	binary.BigEndian.PutUint16(h.Flags[2:4], n)
+}
+
 func (h *Header) GetOPCODE() uint8 {
 	return h.Flags[0] >> 4
 }
