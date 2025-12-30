@@ -11,21 +11,49 @@ type Question struct {
 	Class uint16
 }
 
+func ParseDomainName(data []byte, startingOffset int) ([]byte, int) {
+	buf := make([]byte, 0)
+	currentOffset := startingOffset
+	for {
+		length := int(data[currentOffset])
+		if length == 0 {
+			buf = append(buf, data[startingOffset:currentOffset+1]...)
+			break
+		} else if length&0xC == 0xC {
+			// compressed
+			pointerAddr := int(length & 0x3F)
+			buf = append(buf, data[startingOffset:currentOffset]...)
+
+			resolvedName, _ := ParseDomainName(data, pointerAddr)
+			buf = append(buf, resolvedName...)
+			break
+		}
+		currentOffset += length + 1
+	}
+	currentOffset++
+
+	return buf, currentOffset
+}
+
 func ParseQuestions(n int, data []byte, startingOffset int) []Question {
 	questions := make([]Question, n)
 	currentOffset := startingOffset
 
 	for i := range n {
 		nameStart := currentOffset
-		for {
-			length := int(data[currentOffset])
-			if length == 0 {
-				questions[i].Name = data[nameStart : currentOffset+1]
-				currentOffset++
-				break
-			}
-			currentOffset += length + 1
-		}
+		// for {
+		// 	length := int(data[currentOffset])
+		// 	if length == 0 {
+		// 		questions[i].Name = data[nameStart : currentOffset+1]
+		// 		currentOffset++
+		// 		break
+		// 	} else if length & 0xC == 0xC{
+		// 		// compressed
+		// 		questions[i].Name = data[nameStart: currentOffset]
+		// 	}
+		// 	currentOffset += length + 1
+		// }
+		questions[i].Name, currentOffset = ParseDomainName(data, nameStart)
 
 		questions[i].Type = binary.BigEndian.Uint16(data[currentOffset : currentOffset+2])
 		currentOffset += 2
