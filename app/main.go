@@ -38,7 +38,9 @@ func main() {
 		fmt.Printf("Received %d bytes from %s: %s\n", size, source, receivedData)
 
 		dnsMessage := ParseDNSMessage([]byte(receivedData))
+		dnsMessage.Print()
 		processedMessage, err := handler.Handle(dnsMessage)
+		processedMessage.Print()
 
 		if err != nil {
 			fmt.Println("Error handling DNS message:", err)
