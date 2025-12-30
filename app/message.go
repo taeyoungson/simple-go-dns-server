@@ -69,7 +69,7 @@ func (h *Header) GetARCOUNT() uint16 {
 }
 
 func (h *Header) SetQR() {
-	h.FLAGS[2] |= 0x80
+	h.FLAGS[0] |= 0x80
 }
 
 func (h *Header) Print() {
