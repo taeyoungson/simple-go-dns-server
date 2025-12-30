@@ -72,6 +72,15 @@ func (h *Header) SetANCount(n uint16) {
 	binary.BigEndian.PutUint16(h.FLAGS[4:6], n)
 }
 
+func (h *Header) SetRCode() {
+	switch h.GetOPCODE() {
+	case 0:
+		h.FLAGS[1] |= 0x00
+	default:
+		h.FLAGS[1] |= 0x04
+	}
+}
+
 func (h *Header) Print() {
 	// returns header string in human-readable format
 	fmt.Printf("ID: %d\n", h.ID)
