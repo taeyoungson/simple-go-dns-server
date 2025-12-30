@@ -24,6 +24,7 @@ func main() {
 	}
 	defer udpConn.Close()
 
+	handler := NewDNSHandler()
 	buf := make([]byte, 512)
 
 	for {
@@ -37,9 +38,15 @@ func main() {
 		fmt.Printf("Received %d bytes from %s: %s\n", size, source, receivedData)
 
 		dnsMessage := ParseDNSMessage([]byte(receivedData))
+		processedMessage, err := handler.Handle(dnsMessage)
+
+		if err != nil {
+			fmt.Println("Error handling DNS message:", err)
+			continue
+		}
 
 		// Create an empty response
-		response := dnsMessage.Serialize()
+		response := processedMessage.Serialize()
 
 		_, err = udpConn.WriteToUDP(response, source)
 		if err != nil {
